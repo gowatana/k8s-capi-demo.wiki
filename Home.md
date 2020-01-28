@@ -90,14 +90,21 @@ clusterctl のインストール。
 * vSphere 環境にあわせて編集する。
 * SSH key を書き換える。
 
+SSH key の置換
+
+```
+# cat envvars.txt | sed -i "s|SSH_AUTHORIZED_KEY=.*|`echo SSH_AUTHORIZED_KEY\=\'$(cat ~/.ssh/id_rsa.pub)\'`|"
+```
+
 ## 5. Management-Cluster
 
-create management cluster config from envvars.txt
+envvars.txt をもとに、management-cluster の config を生成する。  
+再生成（既存ファイルを上書き）する場合は、-f オプション。
 
 ```
 # docker run --rm \
--v "$(pwd)":/out \
--v "$(pwd)/envvars.txt":/envvars.txt:ro \
+-v $(pwd):/out \
+-v $(pwd)/envvars.txt:/envvars.txt:ro \
 gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
 -c management-cluster
 ```
