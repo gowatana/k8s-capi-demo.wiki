@@ -1,24 +1,23 @@
 Welcome to the k8s-kind-demo wiki!
 
-# KinD demo
+Cluster API & vSphere デモ
 
-## OS
+* 想定 OS: Oracle Linux 7.7+
 
-Oracle Linux 7.7+
+# 1. Ansible ホスト: 前提環境のセットアップ
 
-## Demo
-
-base setup
+Ansible でのセットアップ。  
+KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
 
 ```
-$ git clone https://github.com/gowatana/k8s-kind-demo.git
-$ cd k8s-kind-demo/
 $ vi hosts
 $ ansible all -m ping
 $ ansible-playbook setup.yml
 ```
 
-pre check
+# 2. KinD ホスト: 確認と kind / clusterctl インストール
+
+事前チェック。
 
 ```
 $ ssh root@10.0.3.135
@@ -27,7 +26,7 @@ $ ssh root@10.0.3.135
 # kubectl version
 ```
 
-Install KinD
+KinD のインストール。
 
 ```
 # GO111MODULE="on" go get sigs.k8s.io/kind@v0.6.0
@@ -35,23 +34,27 @@ Install KinD
 # kind version
 ```
 
-# ClusterAPI clusterctl
-
-## install clusterctl
+clusterctl のインストール。
 
 ```
-[root@k8s-f-11 ~]# curl -L -O https://github.com/kubernetes-sigs/cluster-api/releases/download/v0.2.9/clusterctl-linux-amd64
-[root@k8s-f-11 ~]# ln -s clusterctl-linux-amd64 clusterctl
-[root@k8s-f-11 ~]# chmod +x clusterctl
+# mkdir bin
+# curl -L -o ./bin/clusterctl https://github.com/kubernetes-sigs/cluster-api/releases/download/v0.2.9/clusterctl-linux-amd64
+# chmod +x ./bin/clusterctl
+# which clusterctl
+/root/bin/clusterctl
 ```
 
-## OVA deploy
+# 3. vCenter での OVA デプロイ
 
+k8s クラスタを作成する vSphere 環境に、専用の OVA をデプロイしておく。
+
+ダウンロード リンク集  
 https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/release-0.5/README.md#kubernetes-versions-with-published-ovas
 
+デモで利用する OVA  
 http://storage.googleapis.com/capv-images/release/v1.16.3/centos-7-kube-v1.16.3.ova
 
-## Management-Cluster
+# 4. KinD ホスト: Management-Cluster
 
 create management cluster config from envvars.txt
 
@@ -102,7 +105,7 @@ create cluster
 -v, --v Level number for the log level verbosity (ex. 6)
 
 ```
-$ ./clusterctl create cluster \
+$ clusterctl create cluster \
 --bootstrap-type kind \
 --bootstrap-flags name=management-cluster \
 --cluster ./out/management-cluster/cluster.yaml \
@@ -115,7 +118,7 @@ $ ./clusterctl create cluster \
 ex.
 
 ```
-[root@k8s-f-11 ~]# ./clusterctl create cluster \
+[root@k8s-f-11 ~]# clusterctl create cluster \
 >   --bootstrap-type kind \
 >   --bootstrap-flags name=management-cluster \
 >   --cluster ./out/management-cluster/cluster.yaml \
@@ -146,28 +149,29 @@ I0115 01:50:13.893668   18380 clusterdeployer.go:164] Done provisioning cluster.
 I0115 01:50:13.894783   18380 createbootstrapcluster.go:36] Cleaning up bootstrap cluster.
 ```
 
-if failed, delete "management-cluster".
+WIP: 失敗時の management-cluster 削除
 
 ```
 # kind get kubeconfig --name=management-cluster > ./out/management-cluster/kubeconfig
-# ./clusterctl delete cluster --bootstrap-type kind --kubeconfig=./out/management-cluster/kubeconfig --provider-components ./out/management-cluster/provider-components.yaml
+# clusterctl delete cluster --bootstrap-type kind --kubeconfig=./out/management-cluster/kubeconfig --provider-components ./out/management-cluster/provider-components.yaml
+# clusterctl delete cluster --bootstrap-type kind --kubeconfig out/management-cluster/kubeconfig -p out/management-cluster/provider-components.yaml -n default -v 5
 ```
 
 get cluster info
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG="$(pwd)/out/management-cluster/kubeconfig"
+[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
 [root@k8s-f-11 ~]# kubectl get nodes
 NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 ```
 
-# Workload-cluster
+# 5. KinD ホスト: Workload-cluster 作成
 
 export kubeconfig
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG="$(pwd)/out/management-cluster/kubeconfig"
+[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
 ```
 
 create config yaml
@@ -183,11 +187,11 @@ gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
 ex.
 
 ```
-[root@k8s-f-11 ~]# docker run --rm \
->   -v "$(pwd)":/out \
->   -v "$(pwd)/envvars.txt":/envvars.txt:ro \
->   gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
->   -c workload-cluster-1
+[root@k8s-c01-f-01 ~]# docker run --rm \
+> -v "$(pwd)":/out \
+> -v "$(pwd)/envvars.txt":/envvars.txt:ro \
+> gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
+> -c workload-cluster-1
 Checking 192.168.1.30 for vSphere version
 Detected vSphere version 6.7.3
 Generated ./out/workload-cluster-1/addons.yaml
@@ -227,15 +231,33 @@ machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 created
 vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 created
 ```
 
-get workload-cluster-1/kubeconfig
+scale up
+
+```
+# kubectl get machinedeployments
+NAME                      AGE
+workload-cluster-1-md-0   14m
+# kubectl scale machinedeployments workload-cluster-1-md-0 --replicas=4
+machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 scaled
+# kubectl get machine
+NAME                                       PROVIDERID                                       PHASE
+management-cluster-controlplane-0          vsphere://4203f195-eb0e-2fa4-204e-96d9ce065e73   running
+workload-cluster-1-controlplane-0          vsphere://42033bd3-ab9f-220b-21d5-611009b9421f   running
+workload-cluster-1-md-0-78469c8cf9-h5tqh   vsphere://4203c8e8-6c68-0588-9b6e-153f226bd595   running
+workload-cluster-1-md-0-78469c8cf9-kt4t8   vsphere://4203d026-a08a-cde4-a8d7-db1804459b04   running
+workload-cluster-1-md-0-78469c8cf9-lhcfn   vsphere://4203e93d-0f3b-16fe-e0bb-1ff1e8602cf0   running
+workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14ef6d834938   running
+```
+
+# 6. KinD ホスト: Workload-cluster への Add-on
+
+workload-cluster-1 の kubeconfig を作成
 
 ```
 [root@k8s-f-11 ~]# kubectl get secret workload-cluster-1-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/workload-cluster-1/kubeconfig
 ```
 
-# use workload-cluster
-
-test workload-cluster
+workload-cluster の kubeconfig を export
 
 ```
 [root@k8s-f-11 ~]# export KUBECONFIG=./out/workload-cluster-1/kubeconfig
@@ -245,16 +267,39 @@ workload-cluster-1-controlplane-0          NotReady   master   6m59s   v1.16.3
 workload-cluster-1-md-0-78469c8cf9-5kl9b   NotReady   <none>   5m45s   v1.16.3
 ```
 
-setup network add-on: antrea
+Pod Network Add-on のセットアップ A: Calico パターン
+
+```
+# kubectl apply -f ./out/workload-cluster-1/addons.yaml
+configmap/calico-config created
+customresourcedefinition.apiextensions.k8s.io/felixconfigurations.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/ipamblocks.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/blockaffinities.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/ipamhandles.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/ipamconfigs.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/bgppeers.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/bgpconfigurations.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/ippools.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/hostendpoints.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/clusterinformations.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/globalnetworkpolicies.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/globalnetworksets.crd.projectcalico.org created
+customresourcedefinition.apiextensions.k8s.io/networkpolicies.crd.projectcalico.org created
+clusterrole.rbac.authorization.k8s.io/calico-kube-controllers created
+clusterrolebinding.rbac.authorization.k8s.io/calico-kube-controllers created
+clusterrole.rbac.authorization.k8s.io/calico-node created
+clusterrolebinding.rbac.authorization.k8s.io/calico-node created
+daemonset.apps/calico-node created
+serviceaccount/calico-node created
+deployment.apps/calico-kube-controllers created
+serviceaccount/calico-kube-controllers created
+```
+
+Pod Network Add-on のセットアップ B: Antrea パターン
 
 ```
 # kubectl apply -f https://github.com/vmware-tanzu/antrea/releases/download/v0.2.0/antrea.yml
-```
-
-antrea is "Running" status
-
-```
-[root@k8s-f-03-01 ~]# kubectl get pods -n kube-system
+# kubectl get pods -n kube-system
 NAME                                                        READY   STATUS    RESTARTS   AGE
 antrea-agent-dmrdf                                          2/2     Running   0          2m2s
 antrea-agent-gl9rp                                          2/2     Running   0          2m2s
@@ -271,6 +316,42 @@ vsphere-cloud-controller-manager-ptx26                      1/1     Running   0 
 vsphere-csi-controller-0                                    5/5     Running   0          12h
 vsphere-csi-node-2wcst                                      3/3     Running   0          81s
 vsphere-csi-node-6955j                                      3/3     Running   0          85s
+```
+
+# 7. KinD ホスト: Demo App 起動
+
+NS 作成
+```
+[root@k8s-c02-f-01 ~]# kubectl create ns demo-01
+namespace/demo-01 created
+```
+
+デプロイ
+
+```
+[root@k8s-c02-f-01 ~]# kubectl -n demo-01 apply -f demo/yelb.yml
+service/redis-server created
+service/yelb-db created
+service/yelb-appserver created
+service/yelb-ui created
+deployment.apps/yelb-ui created
+deployment.apps/redis-server created
+deployment.apps/yelb-db created
+deployment.apps/yelb-appserver created
+```
+
+起動確認
+
+```
+[root@k8s-c02-f-01 ~]# kubectl -n demo-01 get pods
+NAME                              READY   STATUS    RESTARTS   AGE
+redis-server-55664c8d98-nmc6p     1/1     Running   0          54s
+yelb-appserver-794d7c9458-pxl69   1/1     Running   0          54s
+yelb-db-6747f54d9-sm2c5           1/1     Running   0          54s
+yelb-ui-79c68df689-2bgcs          1/1     Running   0          54s
+[root@k8s-c02-f-01 ~]# kubectl -n demo-01 get service yelb-ui
+NAME      TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+yelb-ui   NodePort   100.66.241.174   <none>        80:30715/TCP   76s
 ```
 
 # Reference
