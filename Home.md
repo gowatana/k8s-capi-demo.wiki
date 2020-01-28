@@ -214,13 +214,14 @@ management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 kubeconfig ファイルの読み込み。
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
+# K8S_CLUSTER_NAME=mgmt-cluster-1
+# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
 ```
 
-クラスタ名の決定。
+クラスタ名の指定。
 
 ```
-$ K8S_CLUSTER_NAME=workload-cluster-1
+# K8S_CLUSTER_NAME=workload-cluster-1
 ```
 
 create config yaml
@@ -257,7 +258,7 @@ WARNING: ./out/workload-cluster-1/provider-components.yaml includes vSphere cred
 Create workload-cluster
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/cluster.yaml
+# kubectl apply -f ./out/$K8S_CLUSTER_NAME/cluster.yaml
 cluster.cluster.x-k8s.io/workload-cluster-1 created
 vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 ```
@@ -265,7 +266,7 @@ vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 control plane
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/controlplane.yaml
+# kubectl apply -f ./out/$K8S_CLUSTER_NAME/controlplane.yaml
 kubeadmconfig.bootstrap.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 machine.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
@@ -274,7 +275,7 @@ vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0
 machine deployment
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/machinedeployment.yaml
+# kubectl apply -f ./out/$K8S_CLUSTER_NAME/machinedeployment.yaml
 kubeadmconfigtemplate.bootstrap.cluster.x-k8s.io/workload-cluster-1-md-0 created
 machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 created
 vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 created
@@ -303,14 +304,15 @@ workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14e
 workload-cluster-1 の kubeconfig を作成
 
 ```
-[root@k8s-f-11 ~]# kubectl get secret workload-cluster-1-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/workload-cluster-1/kubeconfig
+# K8S_CLUSTER_NAME=workload-cluster-1
+# kubectl get secret ${K8S_CLUSTER_NAME}-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/$K8S_CLUSTER_NAME/kubeconfig
 ```
 
 workload-cluster の kubeconfig を export
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG=./out/$K8S_CLUSTER_NAME/kubeconfig
-[root@k8s-f-11 ~]# kubectl get nodes
+# export KUBECONFIG=$(pwd)/out/$K8S_CLUSTER_NAME/kubeconfig
+# kubectl get nodes
 NAME                                       STATUS     ROLES    AGE     VERSION
 workload-cluster-1-controlplane-0          NotReady   master   6m59s   v1.16.3
 workload-cluster-1-md-0-78469c8cf9-5kl9b   NotReady   <none>   5m45s   v1.16.3
@@ -319,7 +321,7 @@ workload-cluster-1-md-0-78469c8cf9-5kl9b   NotReady   <none>   5m45s   v1.16.3
 Pod Network Add-on のセットアップ A: Calico パターン
 
 ```
-# kubectl apply -f ./out/workload-cluster-1/addons.yaml
+# kubectl apply -f ./out/$K8S_CLUSTER_NAME/addons.yaml
 configmap/calico-config created
 customresourcedefinition.apiextensions.k8s.io/felixconfigurations.crd.projectcalico.org created
 customresourcedefinition.apiextensions.k8s.io/ipamblocks.crd.projectcalico.org created
@@ -369,16 +371,23 @@ vsphere-csi-node-6955j                                      3/3     Running   0 
 
 ## 8. Demo App 起動
 
-NS 作成
+クラスタの指定。
+
 ```
-[root@k8s-c02-f-01 ~]# kubectl create ns demo-01
+# K8S_CLUSTER_NAME=workload-cluster-1
+# export KUBECONFIG=$(pwd)/out/$K8S_CLUSTER_NAME/kubeconfig
+```
+
+Namespace の作成
+```
+# kubectl create ns demo-01
 namespace/demo-01 created
 ```
 
 デプロイ
 
 ```
-[root@k8s-c02-f-01 ~]# kubectl -n demo-01 apply -f demo/yelb.yml
+# kubectl -n demo-01 apply -f demo/yelb.yml
 service/redis-server created
 service/yelb-db created
 service/yelb-appserver created
@@ -392,7 +401,7 @@ deployment.apps/yelb-appserver created
 起動確認
 
 ```
-[root@k8s-c02-f-01 ~]# kubectl -n demo-01 get pods
+# kubectl -n demo-01 get pods
 NAME                              READY   STATUS    RESTARTS   AGE
 redis-server-55664c8d98-nmc6p     1/1     Running   0          54s
 yelb-appserver-794d7c9458-pxl69   1/1     Running   0          54s
