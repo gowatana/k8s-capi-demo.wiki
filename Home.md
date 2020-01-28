@@ -459,6 +459,7 @@ WL Cluster
 MGMT Cluster
 
 ```
+# K8S_MGMT_CLUSTER_NAME=management-cluster
 # kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 # clusterctl delete cluster --bootstrap-type kind --kubeconfig ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml -n default -v 5
 # kind get clusters
