@@ -4,7 +4,7 @@ Cluster API & vSphere デモ
 
 * 想定 OS: Oracle Linux 7.7+
 
-# 1. Ansible ホスト: 前提環境のセットアップ
+## 1. Ansible ホスト: 前提環境のセットアップ
 
 Ansible でのセットアップ。  
 KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
@@ -15,7 +15,7 @@ $ ansible all -m ping
 $ ansible-playbook setup.yml
 ```
 
-# 2. KinD ホスト: 確認と kind / clusterctl インストール
+## 2. KinD ホスト: 確認と kind / clusterctl インストール
 
 事前チェック。
 
@@ -44,7 +44,7 @@ clusterctl のインストール。
 /root/bin/clusterctl
 ```
 
-# 3. vCenter での OVA デプロイ
+## 3. vCenter での OVA デプロイ
 
 k8s クラスタを作成する vSphere 環境に、専用の OVA をデプロイしておく。
 
@@ -54,7 +54,7 @@ https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/release-0.5
 デモで利用する OVA  
 http://storage.googleapis.com/capv-images/release/v1.16.3/centos-7-kube-v1.16.3.ova
 
-# 4. KinD ホスト: Management-Cluster
+## 4. KinD ホスト: Management-Cluster
 
 create management cluster config from envvars.txt
 
@@ -166,7 +166,7 @@ NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 ```
 
-# 5. KinD ホスト: Workload-cluster 作成
+## 5. KinD ホスト: Workload-cluster 作成
 
 export kubeconfig
 
@@ -249,7 +249,7 @@ workload-cluster-1-md-0-78469c8cf9-lhcfn   vsphere://4203e93d-0f3b-16fe-e0bb-1ff
 workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14ef6d834938   running
 ```
 
-# 6. KinD ホスト: Workload-cluster への Add-on
+## 6. KinD ホスト: Workload-cluster への Add-on
 
 workload-cluster-1 の kubeconfig を作成
 
@@ -318,7 +318,7 @@ vsphere-csi-node-2wcst                                      3/3     Running   0 
 vsphere-csi-node-6955j                                      3/3     Running   0          85s
 ```
 
-# 7. KinD ホスト: Demo App 起動
+## 7. KinD ホスト: Demo App 起動
 
 NS 作成
 ```
