@@ -257,7 +257,7 @@ WARNING: ./out/workload-cluster-1/provider-components.yaml includes vSphere cred
 Create workload-cluster
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/workload-cluster-1/cluster.yaml
+[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/cluster.yaml
 cluster.cluster.x-k8s.io/workload-cluster-1 created
 vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 ```
@@ -265,7 +265,7 @@ vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 control plane
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/workload-cluster-1/controlplane.yaml
+[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/controlplane.yaml
 kubeadmconfig.bootstrap.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 machine.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
@@ -274,7 +274,7 @@ vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0
 machine deployment
 
 ```
-[root@k8s-f-11 ~]# kubectl apply -f ./out/workload-cluster-1/machinedeployment.yaml
+[root@k8s-f-11 ~]# kubectl apply -f ./out/$K8S_CLUSTER_NAME/machinedeployment.yaml
 kubeadmconfigtemplate.bootstrap.cluster.x-k8s.io/workload-cluster-1-md-0 created
 machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 created
 vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 created
@@ -309,7 +309,7 @@ workload-cluster-1 の kubeconfig を作成
 workload-cluster の kubeconfig を export
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG=./out/workload-cluster-1/kubeconfig
+[root@k8s-f-11 ~]# export KUBECONFIG=./out/$K8S_CLUSTER_NAME/kubeconfig
 [root@k8s-f-11 ~]# kubectl get nodes
 NAME                                       STATUS     ROLES    AGE     VERSION
 workload-cluster-1-controlplane-0          NotReady   master   6m59s   v1.16.3
