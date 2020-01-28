@@ -435,6 +435,36 @@ NAME      TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
 yelb-ui   NodePort   100.66.241.174   <none>        80:30715/TCP   76s
 ```
 
+# 環境のリセット
+
+demo
+
+```
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
+# kubectl -n demo-01 delete -f ./demo/yelb.yml
+# kubectl delete ns demo-01
+```
+
+WL Cluster
+
+```
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
+# kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/machinedeployment.yaml
+# kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/controlplane.yaml
+# kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/cluster.yaml
+```
+
+MGMT Cluster
+
+```
+# kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+# clusterctl delete cluster --bootstrap-type kind --kubeconfig ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml -n default -v 5
+# kind get clusters
+# kind delete cluster --name=$K8S_MGMT_CLUSTER_NAME
+```
+
 # Reference
 
 https://kind.sigs.k8s.io/docs/user/quick-start/
