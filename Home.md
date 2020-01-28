@@ -93,7 +93,7 @@ clusterctl のインストール。
 SSH key の置換
 
 ```
-# cat envvars.txt | sed -i "s|SSH_AUTHORIZED_KEY=.*|`echo SSH_AUTHORIZED_KEY\=\'$(cat ~/.ssh/id_rsa.pub)\'`|"
+# sed -i "s|SSH_AUTHORIZED_KEY=.*|`echo SSH_AUTHORIZED_KEY\=\'$(cat ~/.ssh/id_rsa.pub)\'`|" envvars.txt
 ```
 
 ## 5. Management-Cluster
