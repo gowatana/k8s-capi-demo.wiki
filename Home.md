@@ -107,7 +107,13 @@ SSH key の置換
 
 ## 5. Management-Cluster
 
-envvars.txt をもとに、management-cluster の config を生成する。  
+クラスタ名を指定する。
+
+```
+# K8S_MGMT_CLUSTER_NAME=management-cluster
+```
+
+envvars.txt をもとに、management cluster の config を生成する。  
 再生成（既存ファイルを上書き）する場合は、-f オプション。
 
 ```
@@ -115,7 +121,7 @@ envvars.txt をもとに、management-cluster の config を生成する。
 -v $(pwd):/out \
 -v $(pwd)/envvars.txt:/envvars.txt:ro \
 gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
--c management-cluster
+-c $K8S_MGMT_CLUSTER_NAME
 ```
 
 ex.
@@ -159,12 +165,12 @@ create cluster
 ```
 $ clusterctl create cluster \
 --bootstrap-type kind \
---bootstrap-flags name=management-cluster \
---cluster ./out/management-cluster/cluster.yaml \
---machines ./out/management-cluster/controlplane.yaml \
---provider-components ./out/management-cluster/provider-components.yaml \
---addon-components ./out/management-cluster/addons.yaml \
---kubeconfig-out ./out/management-cluster/kubeconfig
+--bootstrap-flags name=$K8S_MGMT_CLUSTER_NAME\
+--cluster ./out/$K8S_MGMT_CLUSTER_NAME/cluster.yaml \
+--machines ./out/$K8S_MGMT_CLUSTER_NAME/controlplane.yaml \
+--provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml \
+--addon-components ./out/$K8S_MGMT_CLUSTER_NAME/addons.yaml \
+--kubeconfig-out ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 ```
 
 ex.
@@ -201,18 +207,24 @@ I0115 01:50:13.893668   18380 clusterdeployer.go:164] Done provisioning cluster.
 I0115 01:50:13.894783   18380 createbootstrapcluster.go:36] Cleaning up bootstrap cluster.
 ```
 
-WIP: 失敗時の management-cluster 削除
+WIP: 失敗時の Management Cluster 削除
 
 ```
-# kind get kubeconfig --name=management-cluster > ./out/management-cluster/kubeconfig
-# clusterctl delete cluster --bootstrap-type kind --kubeconfig=./out/management-cluster/kubeconfig --provider-components ./out/management-cluster/provider-components.yaml
-# clusterctl delete cluster --bootstrap-type kind --kubeconfig out/management-cluster/kubeconfig -p out/management-cluster/provider-components.yaml -n default -v 5
+# kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+# clusterctl delete cluster --bootstrap-type kind --kubeconfig ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml -n default -v 5
 ```
 
-get cluster info
+kind でもクラスタ削除
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
+# kind get clusters
+# kind delete cluster --name=$K8S_MGMT_CLUSTER_NAME
+```
+
+Management Cluster の確認
+
+```
+[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 [root@k8s-f-11 ~]# kubectl get nodes
 NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
@@ -223,14 +235,16 @@ management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 kubeconfig ファイルの読み込み。
 
 ```
-# K8S_CLUSTER_NAME=mgmt-cluster-1
-# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
+# K8S_MGMT_CLUSTER_NAME=management-cluster
+# echo $K8S_MGMT_CLUSTER_NAME
+management-cluster
+# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 ```
 
-クラスタ名の指定。
+Workload クラスタ名の指定。
 
 ```
-# K8S_CLUSTER_NAME=workload-cluster-1
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
 ```
 
 create config yaml
@@ -240,7 +254,7 @@ create config yaml
 -v $(pwd):/out \
 -v $(pwd)/envvars.txt:/envvars.txt:ro \
 gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
--c $K8S_CLUSTER_NAME
+-c $K8S_WL_CLUSTER_NAME
 ```
 
 ex.
@@ -267,7 +281,7 @@ WARNING: ./out/workload-cluster-1/provider-components.yaml includes vSphere cred
 Create workload-cluster
 
 ```
-# kubectl apply -f ./out/$K8S_CLUSTER_NAME/cluster.yaml
+# kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/cluster.yaml
 cluster.cluster.x-k8s.io/workload-cluster-1 created
 vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 ```
@@ -275,7 +289,7 @@ vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 control plane
 
 ```
-# kubectl apply -f ./out/$K8S_CLUSTER_NAME/controlplane.yaml
+# kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/controlplane.yaml
 kubeadmconfig.bootstrap.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 machine.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
@@ -284,7 +298,7 @@ vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0
 machine deployment
 
 ```
-# kubectl apply -f ./out/$K8S_CLUSTER_NAME/machinedeployment.yaml
+# kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/machinedeployment.yaml
 kubeadmconfigtemplate.bootstrap.cluster.x-k8s.io/workload-cluster-1-md-0 created
 machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 created
 vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 created
@@ -313,14 +327,14 @@ workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14e
 workload-cluster-1 の kubeconfig を作成
 
 ```
-# K8S_CLUSTER_NAME=workload-cluster-1
-# kubectl get secret ${K8S_CLUSTER_NAME}-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/$K8S_CLUSTER_NAME/kubeconfig
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# kubectl get secret ${K8S_WL_CLUSTER_NAME}-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/$K8S_WL_CLUSTER_NAME/kubeconfig
 ```
 
 workload-cluster の kubeconfig を export
 
 ```
-# export KUBECONFIG=$(pwd)/out/$K8S_CLUSTER_NAME/kubeconfig
+# export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
 # kubectl get nodes
 NAME                                       STATUS     ROLES    AGE     VERSION
 workload-cluster-1-controlplane-0          NotReady   master   6m59s   v1.16.3
@@ -330,7 +344,7 @@ workload-cluster-1-md-0-78469c8cf9-5kl9b   NotReady   <none>   5m45s   v1.16.3
 Pod Network Add-on のセットアップ A: Calico パターン
 
 ```
-# kubectl apply -f ./out/$K8S_CLUSTER_NAME/addons.yaml
+# kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/addons.yaml
 configmap/calico-config created
 customresourcedefinition.apiextensions.k8s.io/felixconfigurations.crd.projectcalico.org created
 customresourcedefinition.apiextensions.k8s.io/ipamblocks.crd.projectcalico.org created
@@ -383,8 +397,8 @@ vsphere-csi-node-6955j                                      3/3     Running   0 
 クラスタの指定。
 
 ```
-# K8S_CLUSTER_NAME=workload-cluster-1
-# export KUBECONFIG=$(pwd)/out/$K8S_CLUSTER_NAME/kubeconfig
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
 ```
 
 Namespace の作成
@@ -396,7 +410,7 @@ namespace/demo-01 created
 デプロイ
 
 ```
-# kubectl -n demo-01 apply -f demo/yelb.yml
+# kubectl -n demo-01 apply -f ./demo/yelb.yml
 service/redis-server created
 service/yelb-db created
 service/yelb-appserver created
