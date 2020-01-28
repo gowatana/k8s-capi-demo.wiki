@@ -1,4 +1,4 @@
-Welcome to the k8s-kind-demo wiki!
+Welcome to the k8s-capi-demo wiki!
 
 Cluster API & vSphere デモ
 
