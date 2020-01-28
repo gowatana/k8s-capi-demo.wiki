@@ -51,6 +51,30 @@ KinD のインストール。
 # kind version
 ```
 
+SSH 鍵ペアの作成（更新）
+
+```
+[root@k8s-c01-f-01 ~]# echo y | ssh-keygen -t rsa -f ~/.ssh/id_rsa -P ''
+Generating public/private rsa key pair.
+/root/.ssh/id_rsa already exists.
+Overwrite (y/n)? Your identification has been saved in /root/.ssh/id_rsa.
+Your public key has been saved in /root/.ssh/id_rsa.pub.
+The key fingerprint is:
+SHA256:3+FJrupchdCsfM3MwH3E0y12c2qUFFA8L4telG3lOOQ root@k8s-c01-f-01
+The key's randomart image is:
++---[RSA 2048]----+
+|            .*=+.|
+|         + . .@.*|
+|        . = .=.%+|
+|       . o B .E =|
+|        S o O+ = |
+|         o *.oo  |
+|          o.=.   |
+|       . . ..    |
+|       .+..      |
++----[SHA256]-----+
+```
+
 clusterctl のインストール。
 
 ```
@@ -61,7 +85,12 @@ clusterctl のインストール。
 /root/bin/clusterctl
 ```
 
-## 4. Management-Cluster
+## 4. 環境変数ファイル（envvars.txt）の編集
+
+* vSphere 環境にあわせて編集する。
+* SSH key を書き換える。
+
+## 5. Management-Cluster
 
 create management cluster config from envvars.txt
 
@@ -173,7 +202,7 @@ NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 ```
 
-## 5. Workload-cluster 作成
+## 6. Workload-cluster 作成
 
 export kubeconfig
 
@@ -256,7 +285,7 @@ workload-cluster-1-md-0-78469c8cf9-lhcfn   vsphere://4203e93d-0f3b-16fe-e0bb-1ff
 workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14ef6d834938   running
 ```
 
-## 6. Workload-cluster への Add-on
+## 7. Workload-cluster への Add-on
 
 workload-cluster-1 の kubeconfig を作成
 
@@ -325,7 +354,7 @@ vsphere-csi-node-2wcst                                      3/3     Running   0 
 vsphere-csi-node-6955j                                      3/3     Running   0          85s
 ```
 
-## 7. Demo App 起動
+## 8. Demo App 起動
 
 NS 作成
 ```
