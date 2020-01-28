@@ -19,7 +19,7 @@ $ ansible-playbook setup.yml
 
 # vCenter での作業
 
-## 2. OVA デプロイ
+## OVA デプロイ
 
 k8s クラスタを作成する vSphere 環境に、専用の OVA をデプロイしておく。
 
@@ -29,6 +29,15 @@ https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/release-0.5
 デモで利用する OVA  
 http://storage.googleapis.com/capv-images/release/v1.16.3/centos-7-kube-v1.16.3.ova
 
+## VM クローン先の VM フォルダ作成
+
+k8s クラスタを構成する VM のクローン先にする、VM フォルダを作成しておく。  
+フォルダを利用しない（データセンター直下）配置では、フォルダ名として "vm" を指定する。
+
+## VM クローン先のリソース プール作成
+
+k8s クラスタを構成する VM のクローン先にする、クラスタ / リソース プールを作成しておく。  
+クラスタ（たとえば MGMT-Cluster）直下の配置では、VSPHERE_RESOURCE_POOLで "MGMT-Cluster/Resources" と指定する。
 
 # KinD ホストでの作業
 
