@@ -211,20 +211,26 @@ management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 
 ## 6. Workload-cluster 作成
 
-export kubeconfig
+kubeconfig ファイルの読み込み。
 
 ```
 [root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/management-cluster/kubeconfig
+```
+
+クラスタ名の決定。
+
+```
+$ K8S_CLUSTER_NAME=workload-cluster-1
 ```
 
 create config yaml
 
 ```
 # docker run --rm \
--v "$(pwd)":/out \
--v "$(pwd)/envvars.txt":/envvars.txt:ro \
+-v $(pwd):/out \
+-v $(pwd)/envvars.txt:/envvars.txt:ro \
 gcr.io/cluster-api-provider-vsphere/release/manifests:v0.5.4 \
--c workload-cluster-1
+-c $K8S_CLUSTER_NAME
 ```
 
 ex.
