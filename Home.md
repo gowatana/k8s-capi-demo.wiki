@@ -440,30 +440,40 @@ yelb-ui   NodePort   100.66.241.174   <none>        80:30715/TCP   76s
 
 # 環境のリセット
 
-demo
+クラスタ名の変数代入。
 
 ```
+# K8S_MGMT_CLUSTER_NAME=management-cluster
 # K8S_WL_CLUSTER_NAME=workload-cluster-1
+```
+
+kubeconfig がない場合は、ファイル生成する。
+
+```
+# kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+```
+
+Demo アプリの削除。
+
+```
 # export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
 # kubectl -n demo-01 delete -f ./demo/yelb.yml
 # kubectl delete ns demo-01
 ```
 
-WL Cluster
+WL Cluster の削除（kubeconfig は Management Cluster）
 
 ```
-# K8S_WL_CLUSTER_NAME=workload-cluster-1
-# export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
+# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 # kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/machinedeployment.yaml
 # kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/controlplane.yaml
 # kubectl delete -f ./out/$K8S_WL_CLUSTER_NAME/cluster.yaml
 ```
 
-MGMT Cluster
+MGMT Cluster の削除
 
 ```
-# K8S_MGMT_CLUSTER_NAME=management-cluster
-# kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+
 # clusterctl delete cluster --bootstrap-type kind --kubeconfig ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml -n default -v 5
 # kind get clusters
 # kind delete cluster --name=$K8S_MGMT_CLUSTER_NAME
