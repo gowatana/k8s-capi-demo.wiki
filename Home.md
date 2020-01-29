@@ -121,7 +121,7 @@ Workload Cluster
 # K8S_WL_CLUSTER_NAME=workload-cluster-1
 ```
 
-## 3-4. Management-Cluster
+## 3-4. Management Cluster の作成
 
 envvars.txt をもとに、management cluster の config を生成する。  
 再生成（既存ファイルを上書き）する場合は、-f オプション。
@@ -169,7 +169,7 @@ Generated ./out/management-cluster/provider-components.yaml
 WARNING: ./out/management-cluster/provider-components.yaml includes vSphere credentials
 ```
 
-create cluster  
+クラスタの作成。    
 -v, --v Level number for the log level verbosity (ex. 6)
 
 ```
