@@ -12,7 +12,9 @@ Ansible でのセットアップ。
 KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
 
 ```
-$ vi hosts
+$ git clone https://github.com/gowatana/k8s-capi-demo.git
+$ cd ./k8s-capi-demo/
+$ cp hosts ./inventory/hosts.template ./inventory/hosts
 $ ansible all -m ping
 $ ansible-playbook setup.yml
 ```
@@ -45,19 +47,22 @@ k8s クラスタを構成する VM のクローン先にする、クラスタ / 
 
 事前チェック。
 
+kind host にログイン。
+
 ```
 $ ssh root@10.0.3.135
-# go version
+```
+
+ansible でインストールされたソフトウェアを確認。  
+kind は v0.6 が必要。（v0.7 だとオプション廃止により clusterctl 実行不可）
+
+```
 # docker info
+# ls ./bin
 # kubectl version
-```
-
-KinD のインストール。
-
-```
-# GO111MODULE="on" go get sigs.k8s.io/kind@v0.6.0
-# which kind
 # kind version
+# which clusterctl
+/root/bin/clusterctl
 ```
 
 SSH 鍵ペアの作成（更新）
@@ -84,34 +89,39 @@ The key's randomart image is:
 +----[SHA256]-----+
 ```
 
-clusterctl のインストール。
-
-```
-# mkdir bin
-# curl -L -o ./bin/clusterctl https://github.com/kubernetes-sigs/cluster-api/releases/download/v0.2.9/clusterctl-linux-amd64
-# chmod +x ./bin/clusterctl
-# which clusterctl
-/root/bin/clusterctl
-```
-
 ## 4. 環境変数ファイル（envvars.txt）の編集
-
-* vSphere 環境にあわせて編集する。
-* SSH key を書き換える。
 
 SSH key の置換
 
 ```
-# sed -i "s|SSH_AUTHORIZED_KEY=.*|`echo SSH_AUTHORIZED_KEY\=\'$(cat ~/.ssh/id_rsa.pub)\'`|" envvars.txt
+# sed "s|SSH_AUTHORIZED_KEY=.*|`echo SSH_AUTHORIZED_KEY\=\'$(cat ~/.ssh/id_rsa.pub)\'`|" envvars.txt.sample > envvars.txt
 ```
 
-## 5. Management-Cluster
+vSphere 環境にあわせて編集する。
 
-クラスタ名を指定する。
+```
+# vi envvars.txt
+# diff envvars.txt
+```
+
+## 5a. クラスタ名の決定。
+
+Management Cluster、Workload Cluster の名前を決めておく。  
+後続のコマンドラインで指定しやすいように、変数に格納しておく。
+
+Management Cluster
 
 ```
 # K8S_MGMT_CLUSTER_NAME=management-cluster
 ```
+
+Workload Cluster
+
+```
+# K8S_WL_CLUSTER_NAME=workload-cluster-1
+```
+
+## 5b. Management-Cluster
 
 envvars.txt をもとに、management cluster の config を生成する。  
 再生成（既存ファイルを上書き）する場合は、-f オプション。
