@@ -165,7 +165,7 @@ create cluster
 ```
 $ clusterctl create cluster \
 --bootstrap-type kind \
---bootstrap-flags name=$K8S_MGMT_CLUSTER_NAME\
+--bootstrap-flags name=$K8S_MGMT_CLUSTER_NAME \
 --cluster ./out/$K8S_MGMT_CLUSTER_NAME/cluster.yaml \
 --machines ./out/$K8S_MGMT_CLUSTER_NAME/controlplane.yaml \
 --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml \
@@ -207,25 +207,11 @@ I0115 01:50:13.893668   18380 clusterdeployer.go:164] Done provisioning cluster.
 I0115 01:50:13.894783   18380 createbootstrapcluster.go:36] Cleaning up bootstrap cluster.
 ```
 
-WIP: 失敗時の Management Cluster 削除
-
-```
-# kind get kubeconfig --name=$K8S_MGMT_CLUSTER_NAME > ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
-# clusterctl delete cluster --bootstrap-type kind --kubeconfig ./out/$K8S_MGMT_CLUSTER_NAME/kubeconfig --provider-components ./out/$K8S_MGMT_CLUSTER_NAME/provider-components.yaml -n default -v 5
-```
-
-kind でもクラスタ削除
-
-```
-# kind get clusters
-# kind delete cluster --name=$K8S_MGMT_CLUSTER_NAME
-```
-
 Management Cluster の確認
 
 ```
-[root@k8s-f-11 ~]# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
-[root@k8s-f-11 ~]# kubectl get nodes
+# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+# kubectl get nodes
 NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 ```
