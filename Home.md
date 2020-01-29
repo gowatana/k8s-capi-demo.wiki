@@ -101,7 +101,7 @@ vSphere 環境にあわせて編集する。
 
 ```
 # vi envvars.txt
-# diff envvars.txt
+# diff envvars.txt.sample envvars.txt
 ```
 
 ## 3-3. クラスタ名の決定。
