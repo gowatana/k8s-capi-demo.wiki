@@ -4,9 +4,9 @@ Cluster API & vSphere デモ
 
 * 想定 OS: Oracle Linux 7.7+
 
-# Ansible ホストでの作業
+# 1. Ansible ホストでの作業
 
-## 1. 前提環境のセットアップ
+## 1-1. 前提環境のセットアップ
 
 Ansible でのセットアップ。  
 KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
@@ -19,9 +19,9 @@ $ ansible all -m ping
 $ ansible-playbook setup.yml
 ```
 
-# vCenter での作業
+# 2. vCenter での作業
 
-## OVA デプロイ
+## 2-1. OVA デプロイ
 
 k8s クラスタを作成する vSphere 環境に、専用の OVA をデプロイしておく。
 
@@ -31,26 +31,24 @@ https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/blob/release-0.5
 デモで利用する OVA  
 http://storage.googleapis.com/capv-images/release/v1.16.3/centos-7-kube-v1.16.3.ova
 
-## VM クローン先の VM フォルダ作成
+## 2-2. VM クローン先の VM フォルダ作成
 
 k8s クラスタを構成する VM のクローン先にする、VM フォルダを作成しておく。  
 フォルダを利用しない（データセンター直下）配置では、フォルダ名として "vm" を指定する。
 
-## VM クローン先のリソース プール作成
+## 2-3. VM クローン先のリソース プール作成
 
 k8s クラスタを構成する VM のクローン先にする、クラスタ / リソース プールを作成しておく。  
 クラスタ（たとえば MGMT-Cluster）直下の配置では、VSPHERE_RESOURCE_POOLで "MGMT-Cluster/Resources" と指定する。
 
-# KinD ホストでの作業
+# 3. KinD ホストでの作業
 
-## 3. 確認と kind / clusterctl インストール
+## 3-1. 確認と kind / clusterctl バージョン確認
 
-事前チェック。
-
-kind host にログイン。
+kind / clusterctl を実行するホスト（kind host）にログイン。
 
 ```
-$ ssh root@10.0.3.135
+$ ssh root@<kind host IP>
 ```
 
 ansible でインストールされたソフトウェアを確認。  
@@ -65,10 +63,12 @@ kind は v0.6 が必要。（v0.7 だとオプション廃止により clusterct
 /root/bin/clusterctl
 ```
 
-SSH 鍵ペアの作成（更新）
+## 3-1-a. SSH 鍵ペアの作成
+
+clusterctl でクローンした VM への capv ユーザ ログインで利用される SSH 鍵ファイルの作成／再作成。
 
 ```
-[root@k8s-c01-f-01 ~]# echo y | ssh-keygen -t rsa -f ~/.ssh/id_rsa -P ''
+# echo y | ssh-keygen -t rsa -f ~/.ssh/id_rsa -P ''
 Generating public/private rsa key pair.
 /root/.ssh/id_rsa already exists.
 Overwrite (y/n)? Your identification has been saved in /root/.ssh/id_rsa.
@@ -89,7 +89,7 @@ The key's randomart image is:
 +----[SHA256]-----+
 ```
 
-## 4. 環境変数ファイル（envvars.txt）の編集
+## 3-2. 環境変数ファイル（envvars.txt）の編集
 
 SSH key の置換
 
@@ -104,7 +104,7 @@ vSphere 環境にあわせて編集する。
 # diff envvars.txt
 ```
 
-## 5a. クラスタ名の決定。
+## 3-3. クラスタ名の決定。
 
 Management Cluster、Workload Cluster の名前を決めておく。  
 後続のコマンドラインで指定しやすいように、変数に格納しておく。
@@ -121,7 +121,7 @@ Workload Cluster
 # K8S_WL_CLUSTER_NAME=workload-cluster-1
 ```
 
-## 5b. Management-Cluster
+## 3-4. Management-Cluster
 
 envvars.txt をもとに、management cluster の config を生成する。  
 再生成（既存ファイルを上書き）する場合は、-f オプション。
@@ -226,7 +226,9 @@ NAME                                STATUS   ROLES    AGE     VERSION
 management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 ```
 
-## 6. Workload-cluster 作成
+## 3-5. Workload-cluster 作成
+
+## 3-5-a. Workload-cluster の作成
 
 kubeconfig ファイルの読み込み。
 
@@ -300,7 +302,7 @@ machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 created
 vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 created
 ```
 
-scale up
+## 3-5-b. Scale up (Worker Node の追加／削除)
 
 machinedeployment（md）の名前を確認
 
@@ -325,16 +327,16 @@ workload-cluster-1-md-0-78469c8cf9-lhcfn   vsphere://4203e93d-0f3b-16fe-e0bb-1ff
 workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14ef6d834938   running
 ```
 
-## 7. Workload-cluster への Add-on
+## 3-5-c. Workload-cluster への Add-on
 
-workload-cluster-1 の kubeconfig を作成
+workload-cluster-1 の kubeconfig を作成する。
 
 ```
 # K8S_WL_CLUSTER_NAME=workload-cluster-1
 # kubectl get secret ${K8S_WL_CLUSTER_NAME}-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/$K8S_WL_CLUSTER_NAME/kubeconfig
 ```
 
-workload-cluster の kubeconfig を export
+workload-cluster の kubeconfig を export。
 
 ```
 # export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
@@ -395,7 +397,7 @@ vsphere-csi-node-2wcst                                      3/3     Running   0 
 vsphere-csi-node-6955j                                      3/3     Running   0          85s
 ```
 
-## 8. Demo App 起動
+## 4. Demo App の利用。
 
 クラスタの指定。
 
@@ -438,7 +440,7 @@ NAME      TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
 yelb-ui   NodePort   100.66.241.174   <none>        80:30715/TCP   76s
 ```
 
-# 環境のリセット
+# 5. 環境のリセット
 
 クラスタ名の変数代入。
 
