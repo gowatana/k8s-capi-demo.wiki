@@ -231,19 +231,19 @@ management-cluster-controlplane-0   Ready    master   6m32s   v1.16.3
 kubeconfig ファイルの読み込み。
 
 ```
-# K8S_MGMT_CLUSTER_NAME=management-cluster
 # echo $K8S_MGMT_CLUSTER_NAME
 management-cluster
 # export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
 ```
 
-Workload クラスタ名の指定。
+Workload クラスタ名の確認。
 
 ```
-# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# echo $K8S_WL_CLUSTER_NAME
+workload-cluster-1
 ```
 
-create config yaml
+envvars.txt から yaml ファイルを生成。
 
 ```
 # docker run --rm \
@@ -274,7 +274,7 @@ Generated ./out/workload-cluster-1/provider-components.yaml
 WARNING: ./out/workload-cluster-1/provider-components.yaml includes vSphere credentials
 ```
 
-Create workload-cluster
+workload cluster を作成。（VM 作成はされない）
 
 ```
 # kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/cluster.yaml
@@ -282,7 +282,7 @@ cluster.cluster.x-k8s.io/workload-cluster-1 created
 vspherecluster.infrastructure.cluster.x-k8s.io/workload-cluster-1 created
 ```
 
-control plane
+control plane を作成。（VM も作成される）
 
 ```
 # kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/controlplane.yaml
@@ -291,7 +291,7 @@ machine.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 vspheremachine.infrastructure.cluster.x-k8s.io/workload-cluster-1-controlplane-0 created
 ```
 
-machine deployment
+machine deployment の作成。（VM も作成される）
 
 ```
 # kubectl apply -f ./out/$K8S_WL_CLUSTER_NAME/machinedeployment.yaml
@@ -302,10 +302,17 @@ vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 c
 
 scale up
 
+machinedeployment（md）の名前を確認
+
 ```
 # kubectl get machinedeployments
 NAME                      AGE
 workload-cluster-1-md-0   14m
+```
+
+スケールアップ / スケールダウン実行。Worker Node VM の台数が --replicas の数になる。
+
+```
 # kubectl scale machinedeployments workload-cluster-1-md-0 --replicas=4
 machinedeployment.cluster.x-k8s.io/workload-cluster-1-md-0 scaled
 # kubectl get machine
