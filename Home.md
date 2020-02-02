@@ -304,7 +304,15 @@ vspheremachinetemplate.infrastructure.cluster.x-k8s.io/workload-cluster-1-md-0 c
 
 ## 3-5-b. Scale up (Worker Node の追加／削除)
 
-machinedeployment（md）の名前を確認
+kubeconfig ファイルの読み込み。
+
+```
+# echo $K8S_MGMT_CLUSTER_NAME
+management-cluster
+# export KUBECONFIG=$(pwd)/out/$K8S_MGMT_CLUSTER_NAME/kubeconfig
+```
+
+Machine Deployments（md）の名前を確認
 
 ```
 # kubectl get machinedeployments
