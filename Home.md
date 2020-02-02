@@ -340,7 +340,8 @@ workload-cluster-1-md-0-78469c8cf9-sx88z   vsphere://42039950-aefe-2714-b711-14e
 workload-cluster-1 の kubeconfig を作成する。
 
 ```
-# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# echo $K8S_WL_CLUSTER_NAME
+workload-cluster-1
 # kubectl get secret ${K8S_WL_CLUSTER_NAME}-kubeconfig -o=jsonpath='{.data.value}' | { base64 -d 2>/dev/null || base64 -D; } > ./out/$K8S_WL_CLUSTER_NAME/kubeconfig
 ```
 
@@ -410,7 +411,8 @@ vsphere-csi-node-6955j                                      3/3     Running   0 
 クラスタの指定。
 
 ```
-# K8S_WL_CLUSTER_NAME=workload-cluster-1
+# echo $K8S_WL_CLUSTER_NAME
+workload-cluster-1
 # export KUBECONFIG=$(pwd)/out/$K8S_WL_CLUSTER_NAME/kubeconfig
 ```
 
