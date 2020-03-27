@@ -6,7 +6,13 @@ Cluster API & vSphere デモ
 
 # 1. Ansible ホストでの作業
 
-## 1-1. 前提環境のセットアップ
+## 1-1. 前提パッケージ（RPM）のインストール
+
+```
+# yum install -y git ansible
+```
+
+## 1-2. 前提環境のセットアップ
 
 Ansible でのセットアップ。  
 KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
