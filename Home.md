@@ -15,6 +15,7 @@ KinD ホストで実行する場合は、Playbook の OS 再起動で一度切�
 $ git clone https://github.com/gowatana/k8s-capi-demo.git
 $ cd ./k8s-capi-demo/
 $ cp ./inventory/hosts.template ./inventory/hosts
+$ vi ./inventory/hosts
 $ ansible all -m ping
 $ ansible-playbook setup.yml
 ```
