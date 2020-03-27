@@ -15,6 +15,7 @@ Cluster API & vSphere デモ
 ## 1-2. 前提環境のセットアップ
 
 Ansible でのセットアップ。  
+ssh-copy-id で実行対象に鍵をコピー済み。  
 KinD ホストで実行する場合は、Playbook の OS 再起動で一度切断される。
 
 ```
